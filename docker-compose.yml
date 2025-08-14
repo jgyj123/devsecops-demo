@@ -1,0 +1,33 @@
+version: "3.1"
+services:
+  database:
+    build: ./database
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: vulndb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build:
+      context: ./backend
+    depends_on:
+      - database
+    environment:
+      DB_HOST: database
+      DB_USER: admin
+      DB_PASS: admin123
+      DB_NAME: vulndb
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
